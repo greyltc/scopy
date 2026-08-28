@@ -4416,8 +4416,10 @@ void Oscilloscope::statisticsReset()
 
 void Oscilloscope::statisticsUpdateGui()
 {
-	QList<StatisticWidget *> statistics = statistics_panel_ui->statistics->findChildren<StatisticWidget *>(
-		QString("Statistic"), Qt::FindDirectChildrenOnly);
+QList<StatisticWidget *> statistics;
+        for (auto* w : statistics_panel_ui->statistics->findChildren<QWidget*>(QString("Statistic"), Qt::FindDirectChildrenOnly)) {
+            if (auto* sw = dynamic_cast<StatisticWidget*>(w)) statistics.append(sw);
+        }
 	for(int i = 0; i < statistics.size(); i++)
 		statistics[i]->updateStatistics(statistics_data[i].second);
 
@@ -4427,16 +4429,20 @@ void Oscilloscope::statisticsUpdateGui()
 
 void Oscilloscope::statisticsUpdateGuiTitleColor()
 {
-	QList<StatisticWidget *> statistics = statistics_panel_ui->statistics->findChildren<StatisticWidget *>(
-		QString("Statistic"), Qt::FindDirectChildrenOnly);
+QList<StatisticWidget *> statistics;
+        for (auto* w : statistics_panel_ui->statistics->findChildren<QWidget*>(QString("Statistic"), Qt::FindDirectChildrenOnly)) {
+            if (auto* sw = dynamic_cast<StatisticWidget*>(w)) statistics.append(sw);
+        }
 	for(int i = 0; i < statistics.size(); i++)
 		statistics[i]->setTitleColor(plot.getLineColor(statistics[i]->channelId()));
 }
 
 void Oscilloscope::statisticsUpdateGuiPosIndex()
 {
-	QList<StatisticWidget *> statistics = statistics_panel_ui->statistics->findChildren<StatisticWidget *>(
-		QString("Statistic"), Qt::FindDirectChildrenOnly);
+QList<StatisticWidget *> statistics;
+        for (auto* w : statistics_panel_ui->statistics->findChildren<QWidget*>(QString("Statistic"), Qt::FindDirectChildrenOnly)) {
+            if (auto* sw = dynamic_cast<StatisticWidget*>(w)) statistics.append(sw);
+        }
 	for(int i = 0; i < statistics.size(); i++)
 		statistics[i]->setPositionIndex(i + 1);
 }
@@ -4478,8 +4484,10 @@ void Oscilloscope::onStatisticDeactivated(int id, int chnIdx)
 	}
 
 	/* remove the widget corresponding to the statistic we deleted */
-	QList<StatisticWidget *> statistics = statistics_panel_ui->statistics->findChildren<StatisticWidget *>(
-		QString("Statistic"), Qt::FindDirectChildrenOnly);
+QList<StatisticWidget *> statistics;
+        for (auto* w : statistics_panel_ui->statistics->findChildren<QWidget*>(QString("Statistic"), Qt::FindDirectChildrenOnly)) {
+            if (auto* sw = dynamic_cast<StatisticWidget*>(w)) statistics.append(sw);
+        }
 
 	auto stat_it = std::find_if(statistics.begin(), statistics.end(), [=](StatisticWidget *statistic) {
 		return statistic->title() == name && statistic->channelId() == chnIdx;
@@ -4502,8 +4510,10 @@ void Oscilloscope::onStatisticSelectionListChanged()
 	// Clear all statistics in list
 	statistics_data.clear();
 
-	QList<StatisticWidget *> statistics = statistics_panel_ui->statistics->findChildren<StatisticWidget *>(
-		QString("Statistic"), Qt::FindDirectChildrenOnly);
+QList<StatisticWidget *> statistics;
+        for (auto* w : statistics_panel_ui->statistics->findChildren<QWidget*>(QString("Statistic"), Qt::FindDirectChildrenOnly)) {
+            if (auto* sw = dynamic_cast<StatisticWidget*>(w)) statistics.append(sw);
+        }
 	for(int i = 0; i < statistics.size(); i++) {
 		statistics_panel_ui->statistics->layout()->removeWidget(statistics[i]);
 		delete statistics[i];

@@ -57,7 +57,7 @@ const QPen &PlotLineHandle::pen() { return m_pen; }
 void PlotLineHandle::enterEvent(QEvent *event)
 {
 	setCursor(Qt::OpenHandCursor);
-	QWidget::enterEvent(event);
+	QWidget::enterEvent(static_cast<QEnterEvent *>(event));
 }
 
 void PlotLineHandle::mousePressEvent(QMouseEvent *event)
