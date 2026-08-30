@@ -26,6 +26,7 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLoggingCategory>
+#include <QPointer>
 #include <QPushButton>
 #include <QSpacerItem>
 #include <style.h>
@@ -422,16 +423,24 @@ void ADCPlugin::newInstrument(ADCInstrumentType t, AcqTreeNode *root, GRTopBlock
 	Q_EMIT toolListChanged();
 	tme->setTool(ui);
 
-	// only construct sub-widgets (plots, ch, etc) after setting a parent
-	// this avoids widget repolishing
-	adc->init();
-
-	adc->setEnableAddRemovePlot(Preferences::get("adc_add_remove_plot").toBool());
-	adc->setEnableAddRemoveInstrument(Preferences::get("adc_add_remove_instrument").toBool());
-
-	// prevent user from deleting first time and fft tool
-	if(idx <= 2)
-		adc->setIsMainInstrument(true);
+	// Defer sub-widget construction (plots, channels, etc.) to the GUI event loop.
+	// This ensures QApplication and the parent widget hierarchy are fully ready
+	// before any QWidget/PlotWidget is created, preventing a startup crash.
+	QPointer<ADCInstrumentController> adcGuard(adc);
+	QMetaObject::invokeMethod(
+		adc,
+		[adcGuard, idx]() {
+			if(!adcGuard)
+				return;
+			adcGuard->init();
+			adcGuard->setEnableAddRemovePlot(Preferences::get("adc_add_remove_plot").toBool());
+			adcGuard->setEnableAddRemoveInstrument(
+				Preferences::get("adc_add_remove_instrument").toBool());
+			// prevent user from deleting first time and fft tool
+			if(idx <= 2)
+				adcGuard->setIsMainInstrument(true);
+		},
+		Qt::QueuedConnection);
 }
 
 void ADCPlugin::deleteInstrument(ToolMenuEntry *tool)
